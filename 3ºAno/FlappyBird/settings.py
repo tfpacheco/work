@@ -14,6 +14,9 @@ class Settings:
         self.bird_width = 20
         self.gravity = 0.5
         self.bird_jump = 8
+        self.bird_speed_x = 3
+        self.max_speed = 8
+        self.speed_increase = 0.5
 
         # definições dos obstáculos
         self.obs_width = 100
