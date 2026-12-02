@@ -26,6 +26,8 @@ class Obstacle(Sprite):
         self.top_rect = self.top_image.get_rect(topleft=(cam_x, 0))
         self.bottom_rect = self.bottom_image.get_rect(topleft=(cam_x, gap_y + gap))
 
+        self.passed = False
+
     def update(self, camera_x):
         screen_x = self.cam_x - camera_x
         self.top_rect.x = screen_x
