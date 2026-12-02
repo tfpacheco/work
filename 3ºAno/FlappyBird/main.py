@@ -16,6 +16,7 @@ class PassaroVoador:
         self.fonte = pygame.font.SysFont(None, 36)
         self.relogio = pygame.time.Clock()
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
+        self.score = 0
         self.game_over = False
 
         #background image
@@ -51,6 +52,7 @@ class PassaroVoador:
                 self.check_bird_collisions()
                 self._update_screen()
                 self.relogio.tick(60)
+                self.score_()
 
 
     def _restart_game(self):
@@ -59,6 +61,17 @@ class PassaroVoador:
         self.obstacles.empty()
         self.camera_x = 0.0
         self.next_obs_x = self.settings.screen_width
+        self.score = 0
+        self.settings.bird_speed_x = 3
+
+
+    def _increase_difficulty(self):
+        new_speed = 3 + (self.score // 5) * 0.5
+
+        if new_speed > self.settings.max_speed:
+            new_speed = self.settings.max_speed
+
+        self.settings.bird_speed_x = new_speed
 
     def _update_camera(self):
         # o pássaro avança no mundo e a câmara acompanha-o
@@ -92,31 +105,84 @@ class PassaroVoador:
 
 
     def check_bird_collisions(self):
-        bird_rect = self.bird.rect.inflate(-10, -10)
+        bird_rect = self.bird.rect.inflate(-60, -60)
         for obstacle in self.obstacles:
             if obstacle.collides(bird_rect):
                 self.game_over = True
 
-        if bird_rect.bottom >= self.settings.screen_height:
+    # Colisão com o chão
+        if self.bird.rect.bottom >= self.settings.screen_height:
             self.game_over = True
 
-        if self.bird.rect.bottom >= self.settings.screen_height:
-            pygame.quit()
-            sys.exit()
+    # Colisão com o teto
+        if self.bird.rect.top <= 0:
+            self.game_over = True
 
     def _create_obstacle(self):
         obs = Obstacle(self)
         self.obstacles.add(obs)
+
+    def score_(self):
+        for obstacle in self.obstacles:
+            if obstacle.top_rect.right < self.bird.rect.left:
+                if not obstacle.passed:
+                    self.score += 1
+                    obstacle.passed = True
+                    self._increase_difficulty()
         
 
     def _update_screen(self):
         bg_x = -(self.camera_x % self.bg_w)
+
         self.screen.blit(self.background, (bg_x, 0))
         self.screen.blit(self.background, (bg_x + self.bg_w, 0))
+
         for obstacle in self.obstacles:
             obstacle.blitme()
+
         self.bird.blitme()
+
+        # Mostrar score
+        score_text = self.fonte.render(
+            f"Score: {self.score}", True, (255, 255, 255)
+        )
+
+        self.screen.blit(score_text, (20, 20))
+
+        # Mostrar Game Over
+        if self.game_over:
+            game_over_text = self.fonte.render(
+                "GAME OVER", True, (255, 0, 0)
+            )
+
+            restart_text = self.fonte.render(
+                "Pressiona ESPAÇO para recomeçar",
+                True,
+                (255, 255, 255)
+            )
+
+            self.screen.blit(
+                game_over_text,
+                game_over_text.get_rect(
+                    center=(
+                        self.settings.screen_width // 2,
+                        250
+                    )
+                )
+            )
+
+            self.screen.blit(
+                restart_text,
+                restart_text.get_rect(
+                    center=(
+                        self.settings.screen_width // 2,
+                        300
+                    )
+                )
+            )
+
         pygame.display.flip()
+
 
 
 if __name__ == '__main__':
