@@ -64,15 +64,6 @@ class PassaroVoador:
         self.score = 0
         self.settings.bird_speed_x = 3
 
-
-    def _increase_difficulty(self):
-        new_speed = 3 + (self.score // 5) * 0.5
-
-        if new_speed > self.settings.max_speed:
-            new_speed = self.settings.max_speed
-
-        self.settings.bird_speed_x = new_speed
-
     def _update_camera(self):
         # o pássaro avança no mundo e a câmara acompanha-o
         self.camera_x += self.settings.bird_speed_x
