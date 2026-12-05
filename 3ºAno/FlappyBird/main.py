@@ -119,7 +119,6 @@ class PassaroVoador:
                 if not obstacle.passed:
                     self.score += 1
                     obstacle.passed = True
-                    self._increase_difficulty()
         
 
     def _update_screen(self):
