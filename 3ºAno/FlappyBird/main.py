@@ -34,8 +34,8 @@ class PassaroVoador:
        
 
         #Obstacles
-        self.top_img = pygame.image.load('images/obs_down.png').convert_alpha()
-        self.bottom_img = pygame.image.load('images/obs_up.png').convert_alpha()
+        self.top_img = pygame.image.load('images/obs_up.png').convert_alpha()
+        self.bottom_img = pygame.image.load('images/obs_down.png').convert_alpha()
        
 
         #Camera
